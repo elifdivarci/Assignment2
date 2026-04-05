@@ -1,0 +1,56 @@
+@using CetBookStore.Models
+@model List<CartItem>
+
+@{
+    ViewData["Title"] = "Sepetim";
+}
+
+<h2>Sepetim</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Sepetiniz boş.</div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Kitaplara Göz At</a>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Kitap</th>
+            <th>Fiyat</th>
+            <th>Adet</th>
+            <th>Toplam</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Book?.Title</td>
+                <td>@item.Book?.Price.ToString("C")</td>
+                <td>@item.Quantity</td>
+                <td>@((item.Book!.Price * item.Quantity).ToString("C"))</td>
+                <td>
+                    <form asp-action="Remove" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Kaldır</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+        <tfoot>
+        <tr>
+            <td colspan="3"><strong>Genel Toplam</strong></td>
+            <td><strong>@Model.Sum(i => i.Book!.Price * i.Quantity).ToString("C")</strong></td>
+            <td></td>
+        </tr>
+        </tfoot>
+    </table>
+
+    <form asp-action="Buy" method="post">
+        <button type="submit" class="btn btn-success btn-lg">Satın Al</button>
+    </form>
+}
